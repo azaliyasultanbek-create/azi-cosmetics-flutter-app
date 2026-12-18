@@ -12,8 +12,14 @@ class LoadingView extends StatelessWidget {
 
 /// Error state of the REST feed with a Retry button.
 class ErrorView extends StatelessWidget {
-  const ErrorView({super.key, required this.message, required this.onRetry});
+  const ErrorView({
+    super.key,
+    required this.message,
+    required this.onRetry,
+    this.title = 'Could not load products',
+  });
 
+  final String title;
   final String message;
   final VoidCallback onRetry;
 
@@ -29,7 +35,7 @@ class ErrorView extends StatelessWidget {
             Icon(Icons.wifi_off_rounded, size: 64, color: scheme.primary),
             const SizedBox(height: 16),
             Text(
-              'Could not load products',
+              title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
