@@ -30,7 +30,7 @@ void main() {
       cart.decrease(serum);
       expect(cart.quantityOf(1), 1);
 
-      cart.decrease(serum); // quantity 1 -> removed
+      cart.decrease(serum);
       expect(cart.quantityOf(1), 0);
 
       cart.remove(cream);
@@ -55,7 +55,6 @@ void main() {
       cart.add(sampleProduct(2, title: 'Cream', price: 5));
       await Future<void>.delayed(Duration.zero);
 
-      // "Kill & restart": a brand-new provider reads the same disk data.
       final restarted = CartProvider(
         storage: storage,
         initialItems: storage.loadCart(),

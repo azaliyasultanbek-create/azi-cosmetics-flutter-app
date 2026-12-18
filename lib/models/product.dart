@@ -1,9 +1,18 @@
-/// Product model for the AZI Cosmetics catalog (DummyJSON REST API).
-///
-/// The class is immutable (all fields are `final`) so that providers can safely
-/// share instances between screens.
 class Product {
-  const Product({
+  final int id;
+  final String title;
+  final String description;
+  final String category;
+  final String brand;
+  final double price;
+  final double discountPercentage;
+  final double rating;
+  final int stock;
+  final int reviewCount;
+  final String thumbnail;
+  final List<String> images;
+
+  Product({
     required this.id,
     required this.title,
     required this.description,
@@ -18,33 +27,38 @@ class Product {
     required this.images,
   });
 
-  final int id;
-  final String title;
-  final String description;
-  final String category;
-  final String brand;
-  final double price;
-  final double discountPercentage;
-  final double rating;
-  final int stock;
-  final int reviewCount;
-  final String thumbnail;
-  final List<String> images;
+  static const int minGalleryPhotos = 3;
 
-  /// Images shown in the PageView carousel (falls back to the thumbnail).
   List<String> get gallery {
-    if (images.isNotEmpty) return images;
-    return thumbnail.isEmpty ? const <String>[] : <String>[thumbnail];
+    final result = <String>[...images];
+    if (thumbnail.isNotEmpty && !result.contains(thumbnail)) {
+      result.add(thumbnail);
+    }
+    if (result.isEmpty) return result;
+    final original = List<String>.of(result);
+    var i = 0;
+    while (result.length < minGalleryPhotos) {
+      result.add(original[i % original.length]);
+      i++;
+    }
+    return result;
   }
 
-  /// Builds a [Product] from the server JSON.
-  ///
-  /// `price` is read as `num` first: a REST API may send `19` (int) for one
-  /// product and `19.99` (double) for another. A direct `as double` cast would
-  /// throw a `TypeError` for the integer, `(x as num).toDouble()` never does.
   factory Product.fromJson(Map<String, dynamic> json) {
     final rawImages = json['images'];
     final reviews = json['reviews'];
+
+    int reviewCount = 0;
+    if (reviews is List) {
+      reviewCount = reviews.length;
+    } else if (json['reviewCount'] != null) {
+      reviewCount = (json['reviewCount'] as num).toInt();
+    }
+
+    List<String> images = [];
+    if (rawImages is List) {
+      images = rawImages.map((e) => e.toString()).toList();
+    }
 
     return Product(
       id: (json['id'] as num).toInt(),
@@ -57,36 +71,26 @@ class Product {
           (json['discountPercentage'] as num?)?.toDouble() ?? 0.0,
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       stock: (json['stock'] as num?)?.toInt() ?? 0,
-      // The API sends a `reviews` list; our own disk cache stores `reviewCount`.
-      reviewCount: reviews is List
-          ? reviews.length
-          : (json['reviewCount'] as num?)?.toInt() ?? 0,
+      reviewCount: reviewCount,
       thumbnail: (json['thumbnail'] as String?) ?? '',
-      images: rawImages is List
-          ? rawImages.map((e) => e.toString()).toList()
-          : const <String>[],
+      images: images,
     );
   }
 
-  /// Used by the local cache (cart / favorites). Keys match [Product.fromJson].
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'title': title,
-        'description': description,
-        'category': category,
-        'brand': brand,
-        'price': price,
-        'discountPercentage': discountPercentage,
-        'rating': rating,
-        'stock': stock,
-        'reviewCount': reviewCount,
-        'thumbnail': thumbnail,
-        'images': images,
-      };
-
-  @override
-  bool operator ==(Object other) => other is Product && other.id == id;
-
-  @override
-  int get hashCode => id.hashCode;
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'category': category,
+      'brand': brand,
+      'price': price,
+      'discountPercentage': discountPercentage,
+      'rating': rating,
+      'stock': stock,
+      'reviewCount': reviewCount,
+      'thumbnail': thumbnail,
+      'images': images,
+    };
+  }
 }

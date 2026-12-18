@@ -7,12 +7,11 @@ import '../providers/favorites_provider.dart';
 import '../utils/formatters.dart';
 import 'product_image.dart';
 
-/// Row used on the Favorites screen.
 class FavoriteTile extends StatelessWidget {
-  const FavoriteTile({super.key, required this.product, required this.onTap});
-
   final Product product;
   final VoidCallback onTap;
+
+  const FavoriteTile({super.key, required this.product, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +47,7 @@ class FavoriteTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       formatPrice(product.price),
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: TextStyle(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.bold,
                       ),
@@ -62,17 +61,17 @@ class FavoriteTile extends StatelessWidget {
                   IconButton(
                     tooltip: 'Remove from favorites',
                     visualDensity: VisualDensity.compact,
-                    onPressed: () =>
-                        context.read<FavoritesProvider>().toggle(product),
-                    icon: Icon(
-                      Icons.favorite,
-                      color: theme.colorScheme.primary,
-                    ),
+                    onPressed: () {
+                      context.read<FavoritesProvider>().toggle(product);
+                    },
+                    icon: Icon(Icons.favorite, color: theme.colorScheme.primary),
                   ),
                   IconButton(
                     tooltip: 'Add to cart',
                     visualDensity: VisualDensity.compact,
-                    onPressed: () => context.read<CartProvider>().add(product),
+                    onPressed: () {
+                      context.read<CartProvider>().add(product);
+                    },
                     icon: const Icon(Icons.add_shopping_cart),
                   ),
                 ],

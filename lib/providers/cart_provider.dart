@@ -4,71 +4,76 @@ import '../models/cart_item.dart';
 import '../models/product.dart';
 import '../services/storage_service.dart';
 
-/// Global shopping cart. Every mutation = new immutable [CartItem] list state
-/// -> `notifyListeners()` -> save to disk.
 class CartProvider extends ChangeNotifier {
+  final StorageService storage;
+  List<CartItem> items = [];
+
   CartProvider({
-    required StorageService storage,
-    List<CartItem> initialItems = const <CartItem>[],
-  })  : _storage = storage,
-        _items = List<CartItem>.of(initialItems);
+    required this.storage,
+    List<CartItem> initialItems = const [],
+  }) {
+    items = List.of(initialItems);
+  }
 
-  final StorageService _storage;
-  final List<CartItem> _items;
+  bool get isEmpty => items.isEmpty;
 
-  List<CartItem> get items => List<CartItem>.unmodifiable(_items);
+  int get itemCount {
+    int count = 0;
+    for (final item in items) {
+      count += item.quantity;
+    }
+    return count;
+  }
 
-  /// Total number of units - shown in the AppBar badge.
-  int get itemCount => _items.fold(0, (sum, item) => sum + item.quantity);
-
-  double get totalPrice => _items.fold(0.0, (sum, item) => sum + item.subtotal);
-
-  bool get isEmpty => _items.isEmpty;
+  double get totalPrice {
+    double total = 0;
+    for (final item in items) {
+      total += item.subtotal;
+    }
+    return total;
+  }
 
   int quantityOf(int productId) {
-    for (final item in _items) {
+    for (final item in items) {
       if (item.product.id == productId) return item.quantity;
     }
     return 0;
   }
 
   void add(Product product) {
-    final index = _items.indexWhere((i) => i.product.id == product.id);
+    final index = items.indexWhere((i) => i.product.id == product.id);
     if (index == -1) {
-      _items.add(CartItem(product: product, quantity: 1));
+      items.add(CartItem(product: product, quantity: 1));
     } else {
-      _items[index] = _items[index].copyWith(
-        quantity: _items[index].quantity + 1,
-      );
+      items[index].quantity++;
     }
-    _changed();
+    save();
   }
 
   void decrease(Product product) {
-    final index = _items.indexWhere((i) => i.product.id == product.id);
+    final index = items.indexWhere((i) => i.product.id == product.id);
     if (index == -1) return;
-    if (_items[index].quantity > 1) {
-      _items[index] = _items[index].copyWith(
-        quantity: _items[index].quantity - 1,
-      );
+
+    if (items[index].quantity > 1) {
+      items[index].quantity--;
     } else {
-      _items.removeAt(index);
+      items.removeAt(index);
     }
-    _changed();
+    save();
   }
 
   void remove(Product product) {
-    _items.removeWhere((i) => i.product.id == product.id);
-    _changed();
+    items.removeWhere((i) => i.product.id == product.id);
+    save();
   }
 
   void clear() {
-    _items.clear();
-    _changed();
+    items.clear();
+    save();
   }
 
-  void _changed() {
+  void save() {
     notifyListeners();
-    _storage.saveCart(_items); // persisted for the "Kill App & Restart" test
+    storage.saveCart(items);
   }
 }

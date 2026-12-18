@@ -21,7 +21,7 @@ void main() {
     var offline = true;
     final provider = ProductProvider(
       api: FakeApi(() async {
-        if (offline) throw const ApiException('No internet connection.');
+        if (offline) throw ApiException('No internet connection.');
         return [sampleProduct(1)];
       }),
     );
@@ -30,7 +30,7 @@ void main() {
     expect(provider.status, LoadStatus.error);
     expect(provider.errorMessage, 'No internet connection.');
 
-    offline = false; // Wi-Fi is back, user taps "Retry"
+    offline = false;
     await provider.fetchProducts();
     expect(provider.status, LoadStatus.success);
     expect(provider.products.length, 1);
@@ -61,10 +61,8 @@ void main() {
     await provider.fetchProducts();
 
     provider.onSearchChanged('mint');
-    // Nothing changes while the user is still typing...
     expect(provider.visibleProducts.length, 2);
 
-    // ...the filter is applied after the debounce delay.
     await Future<void>.delayed(
       ProductProvider.searchDebounce + const Duration(milliseconds: 100),
     );

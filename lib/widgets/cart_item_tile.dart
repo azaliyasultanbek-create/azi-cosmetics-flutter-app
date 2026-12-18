@@ -6,11 +6,10 @@ import '../providers/cart_provider.dart';
 import '../utils/formatters.dart';
 import 'product_image.dart';
 
-/// One row of the cart with a quantity stepper.
 class CartItemTile extends StatelessWidget {
-  const CartItemTile({super.key, required this.item});
-
   final CartItem item;
+
+  const CartItemTile({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -50,8 +49,9 @@ class CartItemTile extends StatelessWidget {
                       IconButton(
                         tooltip: 'Decrease',
                         visualDensity: VisualDensity.compact,
-                        onPressed: () =>
-                            context.read<CartProvider>().decrease(product),
+                        onPressed: () {
+                          context.read<CartProvider>().decrease(product);
+                        },
                         icon: const Icon(Icons.remove_circle_outline),
                       ),
                       Text(
@@ -61,22 +61,24 @@ class CartItemTile extends StatelessWidget {
                       IconButton(
                         tooltip: 'Increase',
                         visualDensity: VisualDensity.compact,
-                        onPressed: () =>
-                            context.read<CartProvider>().add(product),
+                        onPressed: () {
+                          context.read<CartProvider>().add(product);
+                        },
                         icon: const Icon(Icons.add_circle_outline),
                       ),
                       IconButton(
                         tooltip: 'Remove',
                         visualDensity: VisualDensity.compact,
-                        onPressed: () =>
-                            context.read<CartProvider>().remove(product),
+                        onPressed: () {
+                          context.read<CartProvider>().remove(product);
+                        },
                         icon: const Icon(Icons.delete_outline),
                       ),
                     ],
                   ),
                   Text(
                     'Subtotal: ${formatPrice(item.subtotal)}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: TextStyle(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.bold,
                     ),

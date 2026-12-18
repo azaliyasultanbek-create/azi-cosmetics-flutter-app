@@ -9,22 +9,15 @@ import '../widgets/badge_buttons.dart';
 import '../widgets/image_carousel.dart';
 import '../widgets/product_image.dart';
 
-/// Screen B - product details: Hero + PageView carousel, add to cart, favorite.
-/// Anything changed here is instantly visible on the Home badges.
 class ProductDetailScreen extends StatelessWidget {
-  const ProductDetailScreen({super.key, required this.product});
-
   final Product product;
+
+  const ProductDetailScreen({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
-    // select in build -> rebuild only when THIS product's values change.
-    final quantity = context.select<CartProvider, int>(
-      (cart) => cart.quantityOf(product.id),
-    );
-    final isFavorite = context.select<FavoritesProvider, bool>(
-      (favorites) => favorites.isFavorite(product.id),
-    );
+    final quantity = context.watch<CartProvider>().quantityOf(product.id);
+    final isFavorite = context.watch<FavoritesProvider>().isFavorite(product.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -34,6 +27,7 @@ class ProductDetailScreen extends StatelessWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 720;
+
           final gallery = ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: ImageCarousel(
@@ -41,7 +35,8 @@ class ProductDetailScreen extends StatelessWidget {
               heroTag: productHeroTag(product.id),
             ),
           );
-          final info = _ProductInfo(product: product);
+
+          final info = ProductInfo(product: product);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -72,9 +67,9 @@ class ProductDetailScreen extends StatelessWidget {
             children: [
               IconButton.outlined(
                 tooltip: 'Favorite',
-                // click handler -> context.read (no subscription needed)
-                onPressed: () =>
-                    context.read<FavoritesProvider>().toggle(product),
+                onPressed: () {
+                  context.read<FavoritesProvider>().toggle(product);
+                },
                 icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
               ),
               const SizedBox(width: 12),
@@ -82,14 +77,13 @@ class ProductDetailScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: () {
                     context.read<CartProvider>().add(product);
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        const SnackBar(
-                          content: Text('Added to cart'),
-                          duration: Duration(seconds: 1),
-                        ),
-                      );
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Added to cart'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
                   },
                   icon: const Icon(Icons.add_shopping_cart),
                   label: Text(
@@ -107,15 +101,15 @@ class ProductDetailScreen extends StatelessWidget {
   }
 }
 
-class _ProductInfo extends StatelessWidget {
-  const _ProductInfo({required this.product});
-
+class ProductInfo extends StatelessWidget {
   final Product product;
+
+  const ProductInfo({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final colors = theme.colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,13 +117,13 @@ class _ProductInfo extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: scheme.primaryContainer,
+            color: colors.primaryContainer,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             prettyCategory(product.category).toUpperCase(),
             style: TextStyle(
-              color: scheme.onPrimaryContainer,
+              color: colors.onPrimaryContainer,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),
@@ -138,7 +132,7 @@ class _ProductInfo extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           product.brand,
-          style: theme.textTheme.titleSmall?.copyWith(color: scheme.outline),
+          style: theme.textTheme.titleSmall?.copyWith(color: colors.outline),
         ),
         Text(
           product.title,
@@ -155,7 +149,7 @@ class _ProductInfo extends StatelessWidget {
             Text(
               formatPrice(product.price),
               style: theme.textTheme.headlineSmall?.copyWith(
-                color: scheme.primary,
+                color: colors.primary,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -163,7 +157,7 @@ class _ProductInfo extends StatelessWidget {
               Text(
                 '-${product.discountPercentage.toStringAsFixed(0)}% off',
                 style: TextStyle(
-                  color: scheme.error,
+                  color: colors.error,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -180,8 +174,10 @@ class _ProductInfo extends StatelessWidget {
               children: [
                 const Icon(Icons.star, color: Colors.amber),
                 const SizedBox(width: 4),
-                Text('${product.rating.toStringAsFixed(1)} '
-                    '(${product.reviewCount} reviews)'),
+                Text(
+                  '${product.rating.toStringAsFixed(1)} '
+                  '(${product.reviewCount} reviews)',
+                ),
               ],
             ),
             Text(

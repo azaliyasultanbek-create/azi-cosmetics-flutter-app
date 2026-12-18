@@ -17,7 +17,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_helpers.dart';
 
-/// Builds the same provider tree as `main()`, but with a fake API.
 Future<void> pumpApp(
   WidgetTester tester, {
   required ApiService api,
@@ -91,7 +90,7 @@ void main() {
     await pumpApp(
       tester,
       api: FakeApi(() async {
-        if (offline) throw const ApiException('No internet connection.');
+        if (offline) throw ApiException('No internet connection.');
         return products;
       }),
     );
@@ -116,7 +115,7 @@ void main() {
     await tester.tap(find.byTooltip('Add to cart').first);
     await tester.pump();
 
-    expect(find.text('1'), findsOneWidget); // AppBar cart badge
+    expect(find.text('1'), findsOneWidget);
   });
 
   testWidgets('Saved dark theme is applied on the first frame', (tester) async {
@@ -136,7 +135,6 @@ void main() {
       await pumpApp(tester, api: FakeApi(() async => products), size: size);
       expect(tester.takeException(), isNull);
 
-      // Home -> Detail
       await tester.tap(find.text('Rose Serum'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));

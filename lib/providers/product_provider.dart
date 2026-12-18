@@ -7,57 +7,55 @@ import '../services/api_service.dart';
 
 enum LoadStatus { loading, success, error }
 
-/// Catalog state: the REST feed (Loading -> Success -> Error), category
-/// filter and a debounced real-time search.
 class ProductProvider extends ChangeNotifier {
-  ProductProvider({required ApiService api}) : _api = api;
-
   static const Duration searchDebounce = Duration(milliseconds: 400);
 
-  final ApiService _api;
-  Timer? _debounce;
+  final ApiService api;
+  Timer? debounceTimer;
 
-  LoadStatus _status = LoadStatus.loading;
-  String _errorMessage = '';
-  List<Product> _products = const <Product>[];
-  String _category = 'all';
-  String _query = '';
+  LoadStatus status = LoadStatus.loading;
+  String errorMessage = '';
+  List<Product> products = [];
+  String category = 'all';
+  String query = '';
 
-  LoadStatus get status => _status;
-  String get errorMessage => _errorMessage;
-  String get category => _category;
-  String get query => _query;
-  List<Product> get products => _products;
+  ProductProvider({required this.api});
 
-  /// Products after applying the category chip and the search text.
   List<Product> get visibleProducts {
-    return _products.where((p) {
-      final matchesCategory = _category == 'all' || p.category == _category;
-      if (!matchesCategory) return false;
-      if (_query.isEmpty) return true;
-      return p.title.toLowerCase().contains(_query) ||
-          p.brand.toLowerCase().contains(_query) ||
-          p.category.toLowerCase().contains(_query);
+    return products.where((p) {
+      if (category != 'all' && p.category != category) return false;
+      if (query.isEmpty) return true;
+      return p.title.toLowerCase().contains(query) ||
+          p.brand.toLowerCase().contains(query);
     }).toList();
   }
 
-  /// First load and the "Retry" button: shows the spinner again.
   Future<void> fetchProducts() async {
-    _status = LoadStatus.loading;
-    _errorMessage = '';
+    status = LoadStatus.loading;
+    errorMessage = '';
     notifyListeners();
-    await _load();
+
+    try {
+      products = await api.fetchProducts();
+      status = LoadStatus.success;
+    } on ApiException catch (e) {
+      errorMessage = e.message;
+      status = LoadStatus.error;
+    } catch (e) {
+      errorMessage = 'Something went wrong.';
+      status = LoadStatus.error;
+    }
+    notifyListeners();
   }
 
-  /// Pull-to-refresh: keeps the current list on screen while loading.
-  /// Returns an error message (or null) so the UI can show a SnackBar.
   Future<String?> refresh() async {
-    if (_status != LoadStatus.success) {
+    if (status != LoadStatus.success) {
       await fetchProducts();
       return null;
     }
+
     try {
-      _products = await _api.fetchProducts();
+      products = await api.fetchProducts();
       notifyListeners();
       return null;
     } on ApiException catch (e) {
@@ -65,47 +63,29 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _load() async {
-    try {
-      _products = await _api.fetchProducts();
-      _status = LoadStatus.success;
-    } on ApiException catch (e) {
-      _errorMessage = e.message;
-      _status = LoadStatus.error;
-    } catch (_) {
-      _errorMessage = 'Something went wrong.';
-      _status = LoadStatus.error;
-    }
+  void selectCategory(String value) {
+    category = value;
     notifyListeners();
   }
 
-  void selectCategory(String category) {
-    if (category == _category) return;
-    _category = category;
-    notifyListeners();
-  }
-
-  /// Called on every keystroke; the filter is applied only after the user
-  /// stops typing for [searchDebounce] (saves rebuilds of the whole grid).
   void onSearchChanged(String text) {
-    _debounce?.cancel();
-    _debounce = Timer(searchDebounce, () {
-      _query = text.trim().toLowerCase();
+    debounceTimer?.cancel();
+    debounceTimer = Timer(searchDebounce, () {
+      query = text.trim().toLowerCase();
       notifyListeners();
     });
   }
 
-  /// Finds a product in memory or asks the API (deep link case).
   Future<Product> getProductById(int id) async {
-    for (final p in _products) {
+    for (final p in products) {
       if (p.id == id) return p;
     }
-    return _api.fetchProductById(id);
+    return api.fetchProductById(id);
   }
 
   @override
   void dispose() {
-    _debounce?.cancel();
+    debounceTimer?.cancel();
     super.dispose();
   }
 }

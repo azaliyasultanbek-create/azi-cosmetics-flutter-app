@@ -1,7 +1,6 @@
 import 'package:azi_cosmetics/models/product.dart';
 import 'package:azi_cosmetics/services/api_service.dart';
 
-/// Small product without images (so tests never touch the network).
 Product sampleProduct(int id, {String title = 'Rose Serum', double? price}) {
   return Product(
     id: id,
@@ -19,7 +18,6 @@ Product sampleProduct(int id, {String title = 'Rose Serum', double? price}) {
   );
 }
 
-/// ApiService whose answer is decided by the test.
 class FakeApi extends ApiService {
   FakeApi(this.handler);
 

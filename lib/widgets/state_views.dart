@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Loading state of the REST feed.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
@@ -10,8 +9,11 @@ class LoadingView extends StatelessWidget {
   }
 }
 
-/// Error state of the REST feed with a Retry button.
 class ErrorView extends StatelessWidget {
+  final String title;
+  final String message;
+  final VoidCallback onRetry;
+
   const ErrorView({
     super.key,
     required this.message,
@@ -19,20 +21,19 @@ class ErrorView extends StatelessWidget {
     this.title = 'Could not load products',
   });
 
-  final String title;
-  final String message;
-  final VoidCallback onRetry;
-
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off_rounded, size: 64, color: scheme.primary),
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 64,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             const SizedBox(height: 16),
             Text(
               title,
@@ -54,23 +55,21 @@ class ErrorView extends StatelessWidget {
   }
 }
 
-/// Empty list placeholder (empty cart, no favorites, no search results).
 class EmptyView extends StatelessWidget {
-  const EmptyView({super.key, required this.icon, required this.message});
-
   final IconData icon;
   final String message;
 
+  const EmptyView({super.key, required this.icon, required this.message});
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 72, color: scheme.outline),
+            Icon(icon, size: 72, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 12),
             Text(
               message,

@@ -6,24 +6,26 @@ import '../utils/formatters.dart';
 import '../widgets/cart_item_tile.dart';
 import '../widgets/state_views.dart';
 
-/// Screen C - cart. Rebuilt automatically through `context.watch`.
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
-  Future<void> _checkout(BuildContext context) async {
+  Future<void> checkout(BuildContext context) async {
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Order placed'),
-        content: const Text('Thank you! This is a demo checkout.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Order placed'),
+          content: const Text('Thank you! This is a demo checkout.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
     );
+
     if (!context.mounted) return;
     context.read<CartProvider>().clear();
   }
@@ -52,8 +54,9 @@ class CartScreen extends StatelessWidget {
           : ListView.builder(
               padding: const EdgeInsets.all(12),
               itemCount: cart.items.length,
-              itemBuilder: (context, index) =>
-                  CartItemTile(item: cart.items[index]),
+              itemBuilder: (context, index) {
+                return CartItemTile(item: cart.items[index]);
+              },
             ),
       bottomNavigationBar: cart.isEmpty
           ? null
@@ -84,7 +87,7 @@ class CartScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     FilledButton(
-                      onPressed: () => _checkout(context),
+                      onPressed: () => checkout(context),
                       child: const Text('Checkout'),
                     ),
                   ],

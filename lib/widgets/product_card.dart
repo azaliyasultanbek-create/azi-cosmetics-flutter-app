@@ -7,20 +7,16 @@ import '../providers/favorites_provider.dart';
 import '../utils/formatters.dart';
 import 'product_image.dart';
 
-/// Grid card on the Home screen.
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product, required this.onTap});
-
   final Product product;
   final VoidCallback onTap;
+
+  const ProductCard({super.key, required this.product, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // watch/select in build: the heart repaints when favorites change.
-    final isFavorite = context.select<FavoritesProvider, bool>(
-      (favorites) => favorites.isFavorite(product.id),
-    );
+    final isFavorite = context.watch<FavoritesProvider>().isFavorite(product.id);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -46,9 +42,9 @@ class ProductCard extends StatelessWidget {
                       child: IconButton(
                         tooltip: 'Favorite',
                         visualDensity: VisualDensity.compact,
-                        // read in an event handler: no rebuild needed here.
-                        onPressed: () =>
-                            context.read<FavoritesProvider>().toggle(product),
+                        onPressed: () {
+                          context.read<FavoritesProvider>().toggle(product);
+                        },
                         icon: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           color: theme.colorScheme.primary,
@@ -95,14 +91,13 @@ class ProductCard extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     onPressed: () {
                       context.read<CartProvider>().add(product);
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text('Added to cart'),
-                            duration: Duration(seconds: 1),
-                          ),
-                        );
+                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Added to cart'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
                     },
                     icon: const Icon(Icons.add_shopping_cart, size: 20),
                   ),

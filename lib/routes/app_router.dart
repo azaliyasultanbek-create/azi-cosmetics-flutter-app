@@ -10,48 +10,52 @@ import '../screens/settings_screen.dart';
 import '../utils/deep_link_parser.dart';
 import 'app_routes.dart';
 
-/// Navigator 1.0 named-route table.
 class AppRouter {
-  const AppRouter._();
-
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final name = settings.name ?? AppRoutes.home;
 
-    // `/product/<id>` from the app, or `narxoz://store/product/<id>` link.
     final productId = DeepLinkParser.productId(name);
     if (productId != null) {
       final args = settings.arguments;
-      return MaterialPageRoute<void>(
+      return MaterialPageRoute(
         settings: settings,
-        builder: (_) => args is Product
-            ? ProductDetailScreen(product: args)
-            : DeepLinkProductScreen(productId: productId),
+        builder: (context) {
+          if (args is Product) {
+            return ProductDetailScreen(product: args);
+          }
+          return DeepLinkProductScreen(productId: productId);
+        },
       );
     }
 
-    switch (name) {
-      case AppRoutes.home:
-        return _page(settings, const HomeScreen());
-      case AppRoutes.cart:
-        return _page(settings, const CartScreen());
-      case AppRoutes.favorites:
-        return _page(settings, const FavoritesScreen());
-      case AppRoutes.settings:
-        return _page(settings, const SettingsScreen());
+    if (name == AppRoutes.home) return page(settings, const HomeScreen());
+    if (name == AppRoutes.cart) return page(settings, const CartScreen());
+    if (name == AppRoutes.favorites) {
+      return page(settings, const FavoritesScreen());
+    }
+    if (name == AppRoutes.settings) {
+      return page(settings, const SettingsScreen());
     }
     return null;
   }
 
-  /// Cold start from a deep link: build Home first, then the product on top,
-  /// so the Back button always leads to the catalog (Android and iOS alike).
   static List<Route<dynamic>> onGenerateInitialRoutes(String initialRoute) {
-    final home = _page(const RouteSettings(name: AppRoutes.home), const HomeScreen());
-    if (DeepLinkParser.productId(initialRoute) == null) return [home];
+    final home = page(
+      const RouteSettings(name: AppRoutes.home),
+      const HomeScreen(),
+    );
 
-    final product = onGenerateRoute(RouteSettings(name: initialRoute));
-    return [home, if (product != null) product];
+    if (DeepLinkParser.productId(initialRoute) != null) {
+      final product = onGenerateRoute(RouteSettings(name: initialRoute));
+      if (product != null) return [home, product];
+    }
+    return [home];
   }
 
-  static Route<void> _page(RouteSettings settings, Widget page) =>
-      MaterialPageRoute<void>(settings: settings, builder: (_) => page);
+  static Route<dynamic> page(RouteSettings settings, Widget screen) {
+    return MaterialPageRoute(
+      settings: settings,
+      builder: (context) => screen,
+    );
+  }
 }

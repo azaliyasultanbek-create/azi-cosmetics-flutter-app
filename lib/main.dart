@@ -14,9 +14,6 @@ import 'services/storage_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 1) Read everything saved on disk BEFORE the first frame, so after
-  //    "Kill App & Restart" the theme, cart and favorites are already there
-  //    (no white flash, no empty cart for a moment).
   final storage = await StorageService.create();
   final secureStorage = SecureStorageService();
   final memberId = await secureStorage.readMemberId();
@@ -25,14 +22,17 @@ Future<void> main() async {
     storage: storage,
     isDark: storage.loadDarkMode(),
   );
+
   final cartProvider = CartProvider(
     storage: storage,
     initialItems: storage.loadCart(),
   );
+
   final favoritesProvider = FavoritesProvider(
     storage: storage,
     initialItems: storage.loadFavorites(),
   );
+
   final profileProvider = ProfileProvider(
     storage: storage,
     secureStorage: secureStorage,
@@ -40,20 +40,20 @@ Future<void> main() async {
     memberId: memberId,
   );
 
-  // 2) Start the app with the already-restored state.
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
-        ChangeNotifierProvider<CartProvider>.value(value: cartProvider),
-        ChangeNotifierProvider<FavoritesProvider>.value(
-          value: favoritesProvider,
-        ),
-        ChangeNotifierProvider<ProfileProvider>.value(value: profileProvider),
-        ChangeNotifierProvider<ProductProvider>(
+        ChangeNotifierProvider.value(value: themeProvider),
+        ChangeNotifierProvider.value(value: cartProvider),
+        ChangeNotifierProvider.value(value: favoritesProvider),
+        ChangeNotifierProvider.value(value: profileProvider),
+        ChangeNotifierProvider(
           lazy: false,
-          create: (_) =>
-              ProductProvider(api: ApiService())..fetchProducts(),
+          create: (context) {
+            final provider = ProductProvider(api: ApiService());
+            provider.fetchProducts();
+            return provider;
+          },
         ),
       ],
       child: const AziCosmeticsApp(),

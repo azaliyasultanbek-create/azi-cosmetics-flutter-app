@@ -8,39 +8,39 @@ import '../services/api_service.dart';
 import '../widgets/state_views.dart';
 import 'product_detail_screen.dart';
 
-/// Opened by `narxoz://store/product/<id>`: we only know the id, so the
-/// product is looked up (memory or REST) and then shown by the detail screen.
 class DeepLinkProductScreen extends StatefulWidget {
-  const DeepLinkProductScreen({super.key, required this.productId});
-
   final int productId;
+
+  const DeepLinkProductScreen({super.key, required this.productId});
 
   @override
   State<DeepLinkProductScreen> createState() => _DeepLinkProductScreenState();
 }
 
 class _DeepLinkProductScreenState extends State<DeepLinkProductScreen> {
-  late Future<Product> _future;
+  late Future<Product> future;
 
   @override
   void initState() {
     super.initState();
-    _future = _load();
+    future = loadProduct();
   }
 
-  Future<Product> _load() =>
-      context.read<ProductProvider>().getProductById(widget.productId);
+  Future<Product> loadProduct() {
+    return context.read<ProductProvider>().getProductById(widget.productId);
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Product>(
-      future: _future,
+      future: future,
       builder: (context, snapshot) {
         if (snapshot.hasData) {
           return ProductDetailScreen(product: snapshot.data!);
         }
 
         final error = snapshot.error;
+
         return Scaffold(
           appBar: AppBar(
             title: const Text('Product'),
@@ -48,11 +48,13 @@ class _DeepLinkProductScreenState extends State<DeepLinkProductScreen> {
               IconButton(
                 tooltip: 'Home',
                 icon: const Icon(Icons.home_outlined),
-                onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  AppRoutes.home,
-                  (route) => false,
-                ),
+                onPressed: () {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    AppRoutes.home,
+                    (route) => false,
+                  );
+                },
               ),
             ],
           ),
@@ -63,7 +65,11 @@ class _DeepLinkProductScreenState extends State<DeepLinkProductScreen> {
                   message: error is ApiException
                       ? error.message
                       : 'Product not found.',
-                  onRetry: () => setState(() => _future = _load()),
+                  onRetry: () {
+                    setState(() {
+                      future = loadProduct();
+                    });
+                  },
                 ),
         );
       },

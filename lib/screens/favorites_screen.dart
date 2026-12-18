@@ -6,7 +6,6 @@ import '../routes/app_routes.dart';
 import '../widgets/favorite_tile.dart';
 import '../widgets/state_views.dart';
 
-/// Screen D - bookmarked products (restored from disk after a restart).
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
 
@@ -28,11 +27,13 @@ class FavoritesScreen extends StatelessWidget {
                 final product = favorites[index];
                 return FavoriteTile(
                   product: product,
-                  onTap: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.product(product.id),
-                    arguments: product,
-                  ),
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.product(product.id),
+                      arguments: product,
+                    );
+                  },
                 );
               },
             ),

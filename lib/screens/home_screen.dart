@@ -10,8 +10,6 @@ import '../widgets/badge_buttons.dart';
 import '../widgets/product_card.dart';
 import '../widgets/state_views.dart';
 
-/// Screen A - catalog. Shows the 3 REST states, search, category chips,
-/// pull-to-refresh and the live cart / favorites badges.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -20,15 +18,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   @override
   void dispose() {
-    _searchController.dispose();
+    searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _onRefresh() async {
+  Future<void> onRefresh() async {
     final error = await context.read<ProductProvider>().refresh();
     if (error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -39,11 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // watch: this screen must repaint whenever the product feed changes.
-    final products = context.watch<ProductProvider>();
-    final userName = context.select<ProfileProvider, String>(
-      (profile) => profile.displayName,
-    );
+    final productProvider = context.watch<ProductProvider>();
+    final userName = context.watch<ProfileProvider>().displayName;
 
     return Scaffold(
       appBar: AppBar(
@@ -64,20 +59,20 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: _onRefresh,
+        onRefresh: onRefresh,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(child: _buildHeader(context, userName)),
-            SliverToBoxAdapter(child: _buildChips(context, products)),
-            ..._buildContent(context, products),
+            SliverToBoxAdapter(child: buildHeader(userName)),
+            SliverToBoxAdapter(child: buildCategories(productProvider)),
+            ...buildContent(productProvider),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, String userName) {
+  Widget buildHeader(String userName) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Column(
@@ -93,11 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 12),
           TextField(
-            controller: _searchController,
-            textInputAction: TextInputAction.search,
-            // read in a callback; the provider debounces the filter (400 ms).
-            onChanged: (text) =>
-                context.read<ProductProvider>().onSearchChanged(text),
+            controller: searchController,
+            onChanged: (text) {
+              context.read<ProductProvider>().onSearchChanged(text);
+            },
             decoration: InputDecoration(
               hintText: 'Search products',
               prefixIcon: const Icon(Icons.search),
@@ -111,8 +105,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildChips(BuildContext context, ProductProvider products) {
-    final categories = <String>['all', ...kCategories];
+  Widget buildCategories(ProductProvider productProvider) {
+    final categories = ['all', ...kCategories];
+
     return SizedBox(
       height: 56,
       child: ListView.separated(
@@ -124,82 +119,87 @@ class _HomeScreenState extends State<HomeScreen> {
           final slug = categories[index];
           return ChoiceChip(
             label: Text(slug == 'all' ? 'All' : prettyCategory(slug)),
-            selected: products.category == slug,
-            onSelected: (_) =>
-                context.read<ProductProvider>().selectCategory(slug),
+            selected: productProvider.category == slug,
+            onSelected: (_) {
+              context.read<ProductProvider>().selectCategory(slug);
+            },
           );
         },
       ),
     );
   }
 
-  List<Widget> _buildContent(BuildContext context, ProductProvider products) {
-    switch (products.status) {
-      // 1) Loading spinner
-      case LoadStatus.loading:
-        return const [
-          SliverFillRemaining(hasScrollBody: false, child: LoadingView()),
-        ];
+  List<Widget> buildContent(ProductProvider productProvider) {
+    if (productProvider.status == LoadStatus.loading) {
+      return [
+        const SliverFillRemaining(
+          hasScrollBody: false,
+          child: LoadingView(),
+        ),
+      ];
+    }
 
-      // 3) Error + Retry button
-      case LoadStatus.error:
-        return [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: ErrorView(
-              message: products.errorMessage,
-              onRetry: () => context.read<ProductProvider>().fetchProducts(),
-            ),
+    if (productProvider.status == LoadStatus.error) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: ErrorView(
+            message: productProvider.errorMessage,
+            onRetry: () {
+              context.read<ProductProvider>().fetchProducts();
+            },
           ),
-        ];
+        ),
+      ];
+    }
 
-      // 2) Success feed
-      case LoadStatus.success:
-        final visible = products.visibleProducts;
-        if (visible.isEmpty) {
-          return const [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyView(
-                icon: Icons.search_off,
-                message: 'No products match your search',
+    final products = productProvider.visibleProducts;
+
+    if (products.isEmpty) {
+      return [
+        const SliverFillRemaining(
+          hasScrollBody: false,
+          child: EmptyView(
+            icon: Icons.search_off,
+            message: 'No products match your search',
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+        sliver: SliverLayoutBuilder(
+          builder: (context, constraints) {
+            final columns =
+                (constraints.crossAxisExtent / 190).floor().clamp(2, 6).toInt();
+
+            return SliverGrid.builder(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                mainAxisExtent: 290,
               ),
-            ),
-          ];
-        }
-        return [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-            // Column count depends on the real width -> works on small
-            // phones (2 columns) and on tablets (up to 6).
-            sliver: SliverLayoutBuilder(
-              builder: (context, constraints) {
-                final columns =
-                    (constraints.crossAxisExtent / 190).floor().clamp(2, 6);
-                return SliverGrid.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns.toInt(),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    mainAxisExtent: 290,
-                  ),
-                  itemCount: visible.length,
-                  itemBuilder: (context, index) {
-                    final product = visible[index];
-                    return ProductCard(
-                      product: product,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.product(product.id),
-                        arguments: product,
-                      ),
+              itemCount: products.length,
+              itemBuilder: (context, index) {
+                final product = products[index];
+                return ProductCard(
+                  product: product,
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.product(product.id),
+                      arguments: product,
                     );
                   },
                 );
               },
-            ),
-          ),
-        ];
-    }
+            );
+          },
+        ),
+      ),
+    ];
   }
 }

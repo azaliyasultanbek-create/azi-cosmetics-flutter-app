@@ -9,13 +9,21 @@ everything after the app is force-killed.
 
 ## Screenshots
 
-| Home (feed) | Product details | Cart |
-|:---:|:---:|:---:|
-| ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Cart](docs/screenshots/cart.png) |
-
-| Error + Retry | Favorites | Dark mode |
-|:---:|:---:|:---:|
-| ![Error](docs/screenshots/error.png) | ![Favorites](docs/screenshots/favorites.png) | ![Dark](docs/screenshots/dark.png) |
+<table>
+  <tr>
+    <td align="center"><b>Home (feed)</b><br><img src="docs/screenshots/home.png" width="200" alt="Home (feed)"></td>
+    <td align="center"><b>Product details</b><br><img src="docs/screenshots/details.png" width="200" alt="Product details"></td>
+    <td align="center"><b>Cart</b><br><img src="docs/screenshots/cart.png" width="200" alt="Cart"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Error + Retry</b><br><img src="docs/screenshots/error.png" width="200" alt="Error + Retry"></td>
+    <td align="center"><b>Favorites</b><br><img src="docs/screenshots/favorites.png" width="200" alt="Favorites"></td>
+    <td align="center"><b>Dark mode</b><br><img src="docs/screenshots/dark.png" width="200" alt="Dark mode"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Light mode</b><br><img src="docs/screenshots/light.png" width="200" alt="Light mode"></td>
+  </tr>
+</table>
 
 ## Features
 
@@ -50,8 +58,8 @@ lib/
 └── utils/                    # deep link parser, formatters
 ```
 
-State management: **Provider + ChangeNotifier**. Widgets use `context.watch` /
-`context.select` inside `build()` and `context.read` inside event handlers
+State management: **Provider + ChangeNotifier**. Widgets use `context.watch`
+inside `build()` and `context.read` inside event handlers
 (`onPressed`, `onChanged`).
 
 ## Local storage
@@ -109,7 +117,7 @@ overflow checks at 320x568, 768x1024 and 1280x800.
 |---|---|
 | Architecture | `lib/models`, `providers`, `screens`, `widgets`, `services` |
 | UI / Flow | `routes/app_router.dart`, `screens/*`, Hero + PageView in `widgets/image_carousel.dart`, `RefreshIndicator` in `home_screen.dart` |
-| State | `providers/*`, `widgets/badge_buttons.dart` (`context.select`) |
+| State | `providers/*`, `widgets/badge_buttons.dart` (`context.watch`) |
 | Networking | `services/api_service.dart`, `models/product.dart`, `screens/home_screen.dart` (3 states) |
 | Persistence | `main.dart`, `services/storage_service.dart` |
 | Bonus | `secure_storage_service.dart`, deep link (manifest / Info.plist / `deep_link_parser.dart`), debounce in `product_provider.dart`, icon + splash |

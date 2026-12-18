@@ -4,8 +4,6 @@ import 'package:provider/provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/theme_provider.dart';
 
-/// Screen E - theme switch (saved to disk), user name (SharedPreferences)
-/// and loyalty member ID (encrypted with flutter_secure_storage).
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -14,40 +12,37 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final TextEditingController _nameController;
-  late final TextEditingController _memberController;
+  late TextEditingController nameController;
+  late TextEditingController memberController;
 
   @override
   void initState() {
     super.initState();
     final profile = context.read<ProfileProvider>();
-    _nameController = TextEditingController(text: profile.displayName);
-    _memberController = TextEditingController(text: profile.memberId ?? '');
+    nameController = TextEditingController(text: profile.displayName);
+    memberController = TextEditingController(text: profile.memberId ?? '');
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _memberController.dispose();
+    nameController.dispose();
+    memberController.dispose();
     super.dispose();
   }
 
-  void _showSaved(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+  void showMessage(String text) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _saveName() async {
-    await context.read<ProfileProvider>().saveDisplayName(_nameController.text);
-    if (mounted) _showSaved('Name saved');
+  Future<void> saveName() async {
+    await context.read<ProfileProvider>().saveDisplayName(nameController.text);
+    if (mounted) showMessage('Name saved');
   }
 
-  Future<void> _saveMemberId() async {
-    await context
-        .read<ProfileProvider>()
-        .saveMemberId(_memberController.text);
-    if (mounted) _showSaved('Member ID saved securely');
+  Future<void> saveMemberId() async {
+    await context.read<ProfileProvider>().saveMemberId(memberController.text);
+    if (mounted) showMessage('Member ID saved securely');
   }
 
   @override
@@ -65,8 +60,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: const Text('Dark mode'),
               subtitle: const Text('Saved to disk, restored on restart'),
               value: isDark,
-              onChanged: (value) =>
-                  context.read<ThemeProvider>().setDark(value),
+              onChanged: (value) {
+                context.read<ThemeProvider>().setDark(value);
+              },
             ),
           ),
           const SizedBox(height: 16),
@@ -82,8 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextField(
-                    controller: _nameController,
-                    textInputAction: TextInputAction.done,
+                    controller: nameController,
                     decoration: const InputDecoration(
                       labelText: 'Your name',
                       prefixIcon: Icon(Icons.person_outline),
@@ -92,7 +87,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
-                    onPressed: _saveName,
+                    onPressed: saveName,
                     child: const Text('Save name'),
                   ),
                 ],
@@ -116,9 +111,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextField(
-                    controller: _memberController,
+                    controller: memberController,
                     obscureText: true,
-                    textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(
                       labelText: 'Member ID',
                       prefixIcon: Icon(Icons.lock_outline),
@@ -127,7 +121,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
-                    onPressed: _saveMemberId,
+                    onPressed: saveMemberId,
                     child: const Text('Save securely'),
                   ),
                 ],
