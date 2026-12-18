@@ -1,0 +1,41 @@
+name: azi_cosmetics
+description: "AZI Cosmetics - Flutter capstone project (Narxoz University, RMPFlutter 3301)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.5+1
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^9.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.6
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+
+# Native splash screen (bonus). Generate with:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFF9F8"
+  image: assets/images/splash_logo.png
+  color_dark: "#1C1416"
+  image_dark: assets/images/splash_logo.png
+  android_12:
+    color: "#FFF9F8"
+    image: assets/images/splash_logo.png
+    color_dark: "#1C1416"
+    image_dark: assets/images/splash_logo.png
