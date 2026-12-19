@@ -5,7 +5,7 @@ exam at Narxoz University. It loads real products from a public REST API,
 keeps a shopping cart and favorites in sync across screens, and restores
 everything after the app is force-killed.
 
-> Author: Azaliya Sultanbek - group CSS3006-ENG-1
+> Author: Azaliya Sultanbek - group CSS4013-ENG-2
 
 ## Screenshots
 
